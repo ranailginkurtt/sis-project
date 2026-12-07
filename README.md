@@ -33,10 +33,12 @@ Containers are managed with **Bash scripts** — Docker Compose is not used.
 
     cp .env.example .env
     ./scripts/start.sh
+    ./scripts/status.sh
     ./scripts/stop.sh
+    ./scripts/reset.sh   # also deletes data
 
 ## Links
-- Docker Hub: _coming in Week 2_
+- Docker Hub: https://hub.docker.com/r/ranailginkurtt/sis-project-app
 - Project board: https://github.com/users/ranailginkurtt/projects/1
 - Wiki: https://github.com/ranailginkurtt/sis-project/wiki
 
