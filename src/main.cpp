@@ -1,5 +1,8 @@
+#include <exception>
 #include <iostream>
 #include <string>
+
+#include "database.hpp"
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -7,6 +10,15 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     std::string command = argv[1];
-    std::cout << "Command received: " << command << "\n";
+
+    try {
+        Database db(Database::connectionStringFromEnv());
+        db.initSchema();
+        std::cout << "Connected to database: " << db.connection().dbname() << "\n";
+        std::cout << "Command received: " << command << "\n";
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << "\n";
+        return 1;
+    }
     return 0;
 }

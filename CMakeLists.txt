@@ -4,6 +4,11 @@ project(sis LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include_directories(include)
+# Find libpqxx (PostgreSQL C++ library) with pkg-config
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PQXX REQUIRED libpqxx)
 
-add_executable(sis src/main.cpp)
+include_directories(include ${PQXX_INCLUDE_DIRS})
+
+add_executable(sis src/main.cpp src/database.cpp)
+target_link_libraries(sis ${PQXX_LIBRARIES})
