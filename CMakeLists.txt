@@ -10,5 +10,9 @@ pkg_check_modules(PQXX REQUIRED libpqxx)
 
 include_directories(include ${PQXX_INCLUDE_DIRS})
 
-add_executable(sis src/main.cpp src/database.cpp)
+add_executable(sis
+    src/main.cpp
+    src/database.cpp
+    src/validation.cpp
+    src/student_repository.cpp)
 target_link_libraries(sis ${PQXX_LIBRARIES})

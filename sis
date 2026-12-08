@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs the SIS CLI inside a container on the project network.
+# Usage: ./sis add --id 1001 --name Ali ...   |   ./sis list
+set -euo pipefail
+
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="$PROJECT_ROOT/.env"
+
+if [ ! -f "$ENV_FILE" ]; then
+    echo "[sis] .env not found. Run: cp .env.example .env" >&2
+    exit 1
+fi
+# shellcheck source=/dev/null
+source "$ENV_FILE"
+
+DOCKER_CLI_HINTS=false exec docker run --rm \
+    --network "$NETWORK_NAME" \
+    --env-file "$ENV_FILE" \
+    "$APP_IMAGE:latest" "$@"
