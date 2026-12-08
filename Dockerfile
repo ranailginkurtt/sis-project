@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Install C++ compiler, CMake, libpqxx (PostgreSQL C++ library) and pg_isready
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential cmake libpqxx-dev postgresql-client \
+        build-essential cmake pkg-config libpqxx-dev postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
 # Work inside /app
