@@ -29,3 +29,39 @@ std::vector<Student> StudentRepository::listAll() {
     }
     return students;
 }
+
+bool StudentRepository::update(int id, const std::map<std::string, std::string>& fields) {
+    // Build "SET name = $1, email = $2 ..." only for the given fields.
+    std::string sql = "UPDATE students SET ";
+    pqxx::params params;
+    int index = 1;
+    for (const auto& [column, value] : fields) {
+        if (index > 1) {
+            sql += ", ";
+        }
+        sql += column + " = $" + std::to_string(index++);
+        params.append(value);
+    }
+    sql += " WHERE id = $" + std::to_string(index);
+    params.append(id);
+
+    pqxx::work tx(conn_);
+    pqxx::result r = tx.exec_params(sql, params);
+    if (r.affected_rows() == 0) {
+        tx.abort();  // rollback: nothing to change
+        return false;
+    }
+    tx.commit();
+    return true;
+}
+
+bool StudentRepository::remove(int id) {
+    pqxx::work tx(conn_);
+    pqxx::result r = tx.exec_params("DELETE FROM students WHERE id = $1", id);
+    if (r.affected_rows() == 0) {
+        tx.abort();  // rollback: nothing to delete
+        return false;
+    }
+    tx.commit();
+    return true;
+}
