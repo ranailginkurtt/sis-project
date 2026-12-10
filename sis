@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the SIS CLI inside a container on the project network.
 # Usage: ./sis add --id 1001 --name Ali ...   |   ./sis list
+# Logs are written to ./logs/sis.log on the host.
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,7 +14,11 @@ fi
 # shellcheck source=/dev/null
 source "$ENV_FILE"
 
+mkdir -p "$PROJECT_ROOT/logs"
+
 DOCKER_CLI_HINTS=false exec docker run --rm \
     --network "$NETWORK_NAME" \
     --env-file "$ENV_FILE" \
+    -e LOG_FILE=/app/logs/sis.log \
+    -v "$PROJECT_ROOT/logs":/app/logs \
     "$APP_IMAGE:latest" "$@"
