@@ -5,6 +5,7 @@
 #include <string>
 
 #include "database.hpp"
+#include "logger.hpp"
 #include "student_repository.hpp"
 #include "validation.hpp"
 
@@ -126,6 +127,29 @@ int cmdDelete(StudentRepository& repo, std::map<std::string, std::string>& opt) 
     return 0;
 }
 
+// Short description of each exit code, used in the log.
+std::string describe(int code) {
+    switch (code) {
+        case 0: return "ok";
+        case 2: return "invalid input";
+        case 3: return "duplicate id or email";
+        case 4: return "student not found";
+        default: return "error";
+    }
+}
+
+// Joins the command line into one string, e.g. "update --id 1001 --name Ali".
+std::string joinArgs(int argc, char* argv[]) {
+    std::string line;
+    for (int i = 1; i < argc; ++i) {
+        if (i > 1) {
+            line += " ";
+        }
+        line += argv[i];
+    }
+    return line;
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
@@ -134,6 +158,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     std::string command = argv[1];
+    std::string line = joinArgs(argc, argv);
+    int code = 1;
 
     try {
         auto options = parseOptions(argc, argv);
@@ -142,22 +168,23 @@ int main(int argc, char* argv[]) {
         StudentRepository repo(db.connection());
 
         if (command == "add") {
-            return cmdAdd(repo, options);
+            code = cmdAdd(repo, options);
+        } else if (command == "list") {
+            code = cmdList(repo);
+        } else if (command == "update") {
+            code = cmdUpdate(repo, options);
+        } else if (command == "delete") {
+            code = cmdDelete(repo, options);
+        } else {
+            std::cerr << "Error: unknown command: " << command << "\n";
+            printUsage();
         }
-        if (command == "list") {
-            return cmdList(repo);
-        }
-        if (command == "update") {
-            return cmdUpdate(repo, options);
-        }
-        if (command == "delete") {
-            return cmdDelete(repo, options);
-        }
-        std::cerr << "Error: unknown command: " << command << "\n";
-        printUsage();
-        return 1;
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
+        logEvent("ERROR", line + " -> " + e.what());
         return 1;
     }
+
+    logEvent(code == 0 ? "INFO" : "ERROR", line + " -> " + describe(code));
+    return code;
 }
