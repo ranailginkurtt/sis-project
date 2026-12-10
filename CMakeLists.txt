@@ -14,5 +14,6 @@ add_executable(sis
     src/main.cpp
     src/database.cpp
     src/validation.cpp
-    src/student_repository.cpp)
+    src/student_repository.cpp
+    src/logger.cpp)
 target_link_libraries(sis ${PQXX_LIBRARIES})
