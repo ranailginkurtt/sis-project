@@ -17,3 +17,16 @@ add_executable(sis
     src/student_repository.cpp
     src/logger.cpp)
 target_link_libraries(sis ${PQXX_LIBRARIES})
+
+# ---- Tests (run with ctest) ----
+enable_testing()
+
+add_executable(unit_tests tests/unit_tests.cpp src/validation.cpp)
+add_test(NAME unit_tests COMMAND unit_tests)
+
+add_executable(integration_tests
+    tests/integration_tests.cpp
+    src/database.cpp
+    src/student_repository.cpp)
+target_link_libraries(integration_tests ${PQXX_LIBRARIES})
+add_test(NAME integration_tests COMMAND integration_tests)

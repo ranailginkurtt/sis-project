@@ -16,6 +16,7 @@ WORKDIR /app
 COPY CMakeLists.txt ./
 COPY include ./include
 COPY src ./src
+COPY tests ./tests
 
 # Build the application
 RUN cmake -S . -B build && cmake --build build
