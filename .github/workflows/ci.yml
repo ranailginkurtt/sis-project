@@ -11,7 +11,7 @@ jobs:
     name: Shellcheck scripts
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Run shellcheck
         run: shellcheck scripts/*.sh sis
 
@@ -43,7 +43,7 @@ jobs:
       POSTGRES_PASSWORD: ci_password
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install build tools and libpqxx
         run: |
@@ -64,7 +64,7 @@ jobs:
     name: Docker image builds
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the app image
         run: docker build -t sis-project-app:ci .
       - name: Smoke test (usage message)
